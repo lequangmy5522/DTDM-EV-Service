@@ -29,9 +29,8 @@ function hideLoading() {
 function showToast(message, isError = false) {
   const toast = document.createElement("div");
   toast.textContent = message;
-  toast.className = `fixed bottom-5 right-5 p-4 rounded-lg shadow-lg text-white z-50 transition-opacity duration-500 ${
-    isError ? "bg-red-600" : "bg-green-600"
-  }`;
+  toast.className = `fixed bottom-5 right-5 p-4 rounded-lg shadow-lg text-white z-50 transition-opacity duration-500 ${isError ? "bg-red-600" : "bg-green-600"
+    }`;
   document.body.appendChild(toast);
   setTimeout(() => {
     toast.classList.add("opacity-0");
@@ -151,6 +150,15 @@ function logout() {
   navigateTo("login");
 }
 window.logout = logout;
+// update active nav
+function updateActiveNav(pageId) {
+  document.querySelectorAll(".nav-link").forEach((link) => {
+    link.classList.remove("active");
+  });
+
+  const activeLink = document.querySelector(`.nav-link[data-page="${pageId}"]`);
+  activeLink?.classList.add("active");
+}
 
 function updateNav() {
   const token = localStorage.getItem(TOKEN_KEY);
@@ -158,72 +166,69 @@ function updateNav() {
 
   if (token) {
     navAuthLinks.innerHTML = `
-            <a href="#" onclick="navigateTo('booking')" class="nav-link text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Đặt Lịch</a>
-            <a href="#" onclick="navigateTo('my-tasks')" class="nav-link text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Công Việc</a>
-            <a href="#" onclick="navigateTo('invoice-history')" class="nav-link text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Hóa Đơn</a>
-            <a href="#" onclick="navigateTo('profile')" class="nav-link text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Hồ Sơ</a>
+      <a href="#" onclick="navigateTo('booking')" data-page="booking" class="nav-link flex items-center text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Đặt Lịch</a>
+      <a href="#" onclick="navigateTo('my-tasks')" data-page="my-tasks" class="nav-link flex items-center text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Tiến Độ</a>
+      <a href="#" onclick="navigateTo('invoice-history')" data-page="invoice-history" class="nav-link flex items-center text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Hóa Đơn</a>
+      <a href="#" onclick="navigateTo('profile')" data-page="profile" class="nav-link flex items-center text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Hồ Sơ</a>
 
-            <div class="relative ml-4">
-                <button onclick="toggleNotificationDropdown()" class="relative text-gray-300 hover:text-indigo-400 focus:outline-none">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
-                    </svg>
-                    <span id="notification-badge" class="hidden absolute -top-1 -right-1 bg-red-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
-                </button>
-                <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-gray-800 rounded-lg shadow-2xl border border-gray-700 z-50">
-                    <div class="p-4 border-b border-gray-700"><h3 class="font-semibold text-white">Thông báo</h3></div>
-                    <div id="notification-list" class="max-h-96 overflow-y-auto text-gray-300 text-sm">
-                        <div class="p-4 text-center text-gray-400">Đang tải...</div>
-                    </div>
-                    <div class="p-2 border-t border-gray-700 text-center">
-                        <a href="#" onclick="markAllNotificationsAsRead(); return false;" class="text-sm text-indigo-400 hover:text-indigo-300">Đánh dấu tất cả đã đọc</a>
-                    </div>
-                </div>
-            </div>
+      <div class="relative ml-4">
+        <button onclick="toggleNotificationDropdown()" class="relative text-gray-300 hover:text-indigo-400 focus:outline-none">
+          🔔
+          <span id="notification-badge" class="hidden absolute -top-1 -right-1 bg-red-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+        </button>
+        <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-gray-800 rounded-lg shadow-2xl border border-gray-700 z-50">
+          <div class="p-4 border-b border-gray-700"><h3 class="font-semibold text-white">Thông báo</h3></div>
+          <div id="notification-list" class="max-h-96 overflow-y-auto text-gray-300 text-sm">
+            <div class="p-4 text-center text-gray-400">Đang tải...</div>
+          </div>
+          <div class="p-2 border-t border-gray-700 text-center">
+            <a href="#" onclick="markAllNotificationsAsRead(); return false;" class="text-sm text-indigo-400 hover:text-indigo-300">Đánh dấu tất cả đã đọc</a>
+          </div>
+        </div>
+      </div>
 
-            <a href="#" onclick="logout()" class="ml-4 bg-red-700 text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-red-600">Đăng Xuất</a>
-        `;
-    setTimeout(() => loadUserNotifications(), 500);
+      <a href="#" onclick="logout()" class="ml-4 bg-red-700 text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-red-600">Đăng Xuất</a>
+    `;
   } else {
     navAuthLinks.innerHTML = `
-            <a href="#" onclick="navigateTo('login')" class="nav-link text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Đăng Nhập</a>
-            <a href="#" onclick="navigateTo('register')" class="ml-4 bg-green-600 text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-green-700">Đăng Ký</a>
-        `;
+      <a href="#" onclick="navigateTo('login')" data-page="login" class="nav-link text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Đăng Nhập</a>
+      <a href="#" onclick="navigateTo('register')" data-page="register" class="nav-link ml-4 bg-green-600 text-white px-3 py-2 rounded-md text-sm font-medium hover:bg-green-700">Đăng Ký</a>
+    `;
   }
 }
 
 function navigateTo(pageId) {
   const nextPageElement = document.getElementById(`${pageId}-page`);
+  if (!nextPageElement) return;
+
   document.querySelectorAll(".page").forEach((p) => {
     p.classList.add("hidden");
     p.classList.remove("active");
   });
 
-  if (nextPageElement) {
-    nextPageElement.classList.remove("hidden");
-    nextPageElement.classList.add("active");
-  }
+  nextPageElement.classList.remove("hidden");
+  nextPageElement.classList.add("active");
   currentPageElement = nextPageElement;
 
-  // Trigger logic based on page
-  if (pageId === "home") {
-    loadMyBookingsForHome();
-  }
+  updateActiveNav(pageId);
+
+  if (pageId === "home") loadMyBookingsForHome();
   if (pageId === "profile") loadProfileDetails();
   if (pageId === "forget-password") resetForgetForm();
   if (pageId === "inventory-list") loadInventoryList();
+
   if (pageId === "booking") {
     loadMyBookings();
     loadServiceCentersForBooking();
   }
+
   if (pageId === "invoice-history") {
     showHistory("invoices", document.getElementById("tab-invoices"));
   }
+
   if (pageId === "my-tasks") {
     loadMyTasks();
   }
-
-  updateNav();
 }
 window.navigateTo = navigateTo;
 
@@ -320,17 +325,14 @@ async function loadBookingsForProfile() {
         return `
                 <div class="bg-gray-700 p-4 rounded-lg border-l-4 border-indigo-500">
                     <div class="flex justify-between">
-                        <h4 class="font-bold text-white">${
-                          booking.service_type
-                        }</h4>
-                        <span class="px-2 py-1 rounded text-xs font-bold ${
-                          status.class
-                        }">${status.text}</span>
+                        <h4 class="font-bold text-white">${booking.service_type
+          }</h4>
+                        <span class="px-2 py-1 rounded text-xs font-bold ${status.class
+          }">${status.text}</span>
                     </div>
                     <p class="text-sm text-gray-300 mt-1">Thời gian: ${startDate}</p>
-                    <p class="text-xs text-gray-400 mt-1">Tại: ${
-                      booking.center_name || "Chưa rõ"
-                    }</p>
+                    <p class="text-xs text-gray-400 mt-1">Tại: ${booking.center_name || "Chưa rõ"
+          }</p>
                 </div>
             `;
       })
@@ -517,14 +519,13 @@ function renderItemCard(item) {
   return `
     <div class="bg-gray-800 p-5 rounded-lg shadow-md border border-gray-700 hover:shadow-lg transition duration-200">
         <h3 class="text-xl font-semibold text-indigo-400">${item.name}</h3>
-        <p class="text-gray-400 text-sm mt-1">Mã Part: <span class="font-mono text-gray-300">${
-          item.part_number
-        }</span></p>
+        <p class="text-gray-400 text-sm mt-1">Mã Part: <span class="font-mono text-gray-300">${item.part_number
+    }</span></p>
         <div class="mt-4 flex justify-between items-center">
             <div>
                 <p class="text-lg font-bold text-green-500">${formatCurrency(
-                  item.price
-                )}</p>
+      item.price
+    )}</p>
                 <p class="text-xs text-gray-500">Giá tham khảo</p>
             </div>
             <div class="text-right">
@@ -534,9 +535,8 @@ function renderItemCard(item) {
             </div>
         </div>
         <div class="mt-4 pt-4 border-t border-gray-700">
-            <button onclick="navigateTo('booking'); setServiceType('${
-              item.name
-            }')" 
+            <button onclick="navigateTo('booking'); setServiceType('${item.name
+    }')" 
                 class="w-full bg-indigo-600 text-white text-sm font-medium py-2 rounded-lg hover:bg-indigo-700 transition">
                 Đặt Lịch Với Phụ Tùng Này
             </button>
@@ -577,28 +577,23 @@ function renderTaskCard(task) {
   const date = new Date(task.created_at).toLocaleDateString("vi-VN");
 
   return `
-        <div class="bg-gray-800 p-5 rounded-lg shadow-md border-l-4 ${
-          status.class.includes("green")
-            ? "border-green-500"
-            : "border-blue-500"
-        }">
+        <div class="bg-gray-800 p-5 rounded-lg shadow-md border-l-4 ${status.class.includes("green")
+      ? "border-green-500"
+      : "border-blue-500"
+    }">
             <div class="flex justify-between items-start">
                 <div>
-                    <h3 class="text-xl font-bold text-white">${
-                      task.description
-                    }</h3>
-                    <p class="text-sm text-gray-400 mt-1">Booking: #${
-                      task.booking_id
-                    } | Task: #${task.id}</p>
-                    <p class="text-sm text-gray-300 mt-1">VIN: <span class="font-mono text-indigo-400">${
-                      task.vehicle_vin
-                    }</span></p>
+                    <h3 class="text-xl font-bold text-white">${task.description
+    }</h3>
+                    <p class="text-sm text-gray-400 mt-1">Booking: #${task.booking_id
+    } | Task: #${task.id}</p>
+                    <p class="text-sm text-gray-300 mt-1">VIN: <span class="font-mono text-indigo-400">${task.vehicle_vin
+    }</span></p>
                     <p class="text-xs text-gray-500 mt-2">Ngày tạo: ${date}</p>
                 </div>
                 <div class="text-right">
-                    <span class="px-3 py-1 rounded-full text-sm font-medium ${
-                      status.class
-                    }">${status.text}</span>
+                    <span class="px-3 py-1 rounded-full text-sm font-medium ${status.class
+    }">${status.text}</span>
                 </div>
             </div>
         </div>
@@ -665,24 +660,20 @@ function renderInvoiceCard(invoice) {
   return `
         <div class="bg-gray-800 p-5 rounded-lg shadow-md border-l-4 border-indigo-500 flex justify-between items-center">
             <div>
-                <h3 class="text-xl font-bold text-white">Hóa Đơn #${
-                  invoice.id
-                }</h3>
-                <p class="text-sm text-gray-400 mt-1">Ngày: ${date} | Booking ID: ${
-    invoice.booking_id
-  }</p>
+                <h3 class="text-xl font-bold text-white">Hóa Đơn #${invoice.id
+    }</h3>
+                <p class="text-sm text-gray-400 mt-1">Ngày: ${date} | Booking ID: ${invoice.booking_id
+    }</p>
                 <p class="text-2xl font-bold text-white mt-2">${formatCurrency(
-                  invoice.total_amount
-                )}</p>
+      invoice.total_amount
+    )}</p>
             </div>
             <div class="text-right flex flex-col items-end gap-2">
-                <span class="px-3 py-1 rounded-full text-xs font-medium ${
-                  status.class
-                }">${status.text}</span>
+                <span class="px-3 py-1 rounded-full text-xs font-medium ${status.class
+    }">${status.text}</span>
                 <div class="flex gap-2 mt-2">
-                    <button onclick="showInvoiceDetails(${
-                      invoice.id
-                    })" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm transition">Chi Tiết</button>
+                    <button onclick="showInvoiceDetails(${invoice.id
+    })" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm transition">Chi Tiết</button>
                     ${actionBtn}
                 </div>
             </div>
@@ -716,12 +707,11 @@ async function loadMyPaymentHistoryList() {
           t.amount
         )}</p>
                     <p class="text-xs text-gray-500">${new Date(
-                      t.created_at
-                    ).toLocaleString("vi-VN")}</p>
+          t.created_at
+        ).toLocaleString("vi-VN")}</p>
                 </div>
-                <span class="px-3 py-1 rounded-full text-xs font-medium ${
-                  status.class
-                }">${status.text}</span>
+                <span class="px-3 py-1 rounded-full text-xs font-medium ${status.class
+          }">${status.text}</span>
             </div>`;
       })
       .join("");
@@ -766,11 +756,11 @@ async function showInvoiceDetails(invoiceId) {
                 <td class="px-4 py-3">${item.description}</td>
                 <td class="px-4 py-3 text-right">${item.quantity}</td>
                 <td class="px-4 py-3 text-right">${formatCurrency(
-                  item.unit_price
-                )}</td>
+          item.unit_price
+        )}</td>
                 <td class="px-4 py-3 text-right font-medium text-white">${formatCurrency(
-                  item.sub_total
-                )}</td>
+          item.sub_total
+        )}</td>
             </tr>
         `
       )
@@ -934,23 +924,20 @@ async function loadUserNotifications() {
         const isUnread = n.status !== "read";
         return `
             <div onclick="markNotificationAsRead(${n.id})" 
-                 class="p-3 border-b border-gray-700 hover:bg-gray-700 cursor-pointer ${
-                   isUnread ? "bg-blue-900/30" : ""
-                 }">
+                 class="p-3 border-b border-gray-700 hover:bg-gray-700 cursor-pointer ${isUnread ? "bg-blue-900/30" : ""
+          }">
                 <div class="flex justify-between items-start">
-                    <h4 class="font-semibold text-indigo-400 text-sm">${
-                      n.title
-                    }</h4>
-                    ${
-                      isUnread
-                        ? '<span class="w-2 h-2 bg-blue-500 rounded-full"></span>'
-                        : ""
-                    }
+                    <h4 class="font-semibold text-indigo-400 text-sm">${n.title
+          }</h4>
+                    ${isUnread
+            ? '<span class="w-2 h-2 bg-blue-500 rounded-full"></span>'
+            : ""
+          }
                 </div>
                 <p class="text-sm text-gray-300 mt-1">${n.message}</p>
                 <p class="text-xs text-gray-500 mt-1">${formatDateTime(
-                  n.created_at
-                )}</p>
+            n.created_at
+          )}</p>
             </div>`;
       })
       .join("");

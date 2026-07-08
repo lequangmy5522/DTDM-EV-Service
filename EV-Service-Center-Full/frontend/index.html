@@ -1,1097 +1,984 @@
 <!DOCTYPE html>
 <html lang="vi">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>EV Service Center - Khách Hàng</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <style>
-      body {
-        font-family: "Inter", sans-serif;
-      }
-      /* Ẩn thanh cuộn nhưng vẫn cho phép cuộn */
-      ::-webkit-scrollbar {
-        width: 8px;
-      }
-      ::-webkit-scrollbar-track {
-        background: #111827;
-      }
-      ::-webkit-scrollbar-thumb {
-        background: #374151;
-        border-radius: 4px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #4b5563;
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EV Service Center - Khách Hàng</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Inter", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(79, 70, 229, 0.14), transparent 32rem),
+        radial-gradient(circle at top right, rgba(14, 165, 233, 0.10), transparent 28rem),
+        #0b1120;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    .page {
+      display: none;
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
       }
 
-      .page {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .nav-link.active {
+      background: rgba(99, 102, 241, 0.16);
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.28);
+    }
+
+    .feature-card {
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+    }
+
+    input,
+    select,
+    textarea {
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none !important;
+      border-color: #818cf8 !important;
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.18) !important;
+    }
+
+    button,
+    a {
+      transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    button:active,
+    a:active {
+      transform: scale(0.98);
+    }
+
+    #nav-auth-links a[onclick="navigateTo('my-tasks')"] {
+      font-size: 0 !important;
+    }
+
+    #nav-auth-links a[onclick="navigateTo('my-tasks')"]::after {
+      content: "Tiến Độ";
+      font-size: 0.875rem !important;
+    }
+
+    #nav-auth-links a[onclick="logout()"] {
+      background: rgba(248, 113, 113, 0.10) !important;
+      color: #fca5a5 !important;
+      border: 1px solid rgba(248, 113, 113, 0.32);
+      border-radius: 9999px !important;
+      padding: 0.5rem 0.85rem !important;
+      margin-left: 0.25rem !important;
+    }
+
+    #nav-auth-links a[onclick="logout()"]::before {
+      content: "↪ ";
+    }
+
+    #nav-auth-links a[onclick="logout()"]:hover {
+      background: rgba(239, 68, 68, 0.20) !important;
+      color: #fff !important;
+    }
+
+    #nav-auth-links a[onclick="navigateTo('profile')"] {
+      border-radius: 9999px !important;
+      background: rgba(99, 102, 241, 0.12) !important;
+      color: #c7d2fe !important;
+    }
+
+    #mobile-menu-toggle:checked~#mobile-nav-panel {
+      display: flex;
+    }
+
+    @media (max-width: 767px) {
+      #mobile-nav-panel {
         display: none;
-        animation: fadeIn 0.3s ease-in-out;
+        position: fixed;
+        top: 4rem;
+        left: 1rem;
+        right: 1rem;
+        z-index: 60;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 1rem;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 1.25rem;
+        background: rgba(15, 23, 42, 0.96);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+        backdrop-filter: blur(18px);
       }
-      .page.active {
-        display: block;
-      }
-      @keyframes fadeIn {
-        from {
-          opacity: 0;
-          transform: translateY(10px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-    </style>
-  </head>
 
-  <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
-    <nav
-      class="bg-gray-800 shadow-lg sticky top-0 z-40 border-b border-gray-700"
-    >
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16">
-          <div class="flex items-center">
-            <a
-              href="#"
-              onclick="navigateTo('home')"
-              class="font-bold text-xl text-indigo-400 flex items-center gap-2"
-            >
-              <svg
-                class="w-8 h-8"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M13 10V3L4 14h7v7l9-11h-7z"
-                ></path>
+      #mobile-nav-panel .nav-link,
+      #nav-auth-links a {
+        width: 100%;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        margin: 0 !important;
+      }
+
+      #nav-auth-links {
+        width: 100%;
+        display: grid !important;
+        grid-template-columns: 1fr;
+        gap: .5rem;
+      }
+
+      #notification-dropdown {
+        right: auto !important;
+        left: 0 !important;
+        width: min(20rem, calc(100vw - 2rem)) !important;
+      }
+
+      #chat-toggle-btn {
+        bottom: 1rem !important;
+        right: 1rem !important;
+        padding: .8rem !important;
+      }
+
+      #chat-widget {
+        left: .75rem !important;
+        right: .75rem !important;
+        bottom: 5rem !important;
+        width: auto !important;
+        height: min(32rem, calc(100vh - 7rem)) !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
+  <!-- Header -->
+  <nav
+    class="bg-slate-950/82 backdrop-blur-2xl sticky top-0 z-50 border-b border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.25)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center min-w-0">
+          <a href="#" onclick="navigateTo('home')"
+            class="group flex items-center gap-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400/60">
+            <div
+              class="p-2 bg-gradient-to-br from-indigo-500 to-sky-500 rounded-xl shadow-lg shadow-indigo-500/20 group-hover:shadow-indigo-500/40">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z">
+                </path>
               </svg>
-              EV-Service
-            </a>
-            <div class="hidden md:block ml-10">
-              <div class="flex items-baseline space-x-4">
-                <a
-                  href="#"
-                  onclick="navigateTo('home')"
-                  class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition"
-                  >Trang Chủ</a
-                >
-                <a
-                  href="#"
-                  onclick="navigateTo('inventory-list')"
-                  class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition"
-                  >Kho Phụ Tùng</a
-                >
-              </div>
             </div>
+            <span class="hidden sm:inline font-extrabold text-lg tracking-tight text-white">EV-Service</span>
+          </a>
+
+          <div class="hidden md:flex items-center ml-8 rounded-2xl bg-white/[0.03] border border-white/[0.06] p-1">
+            <a href="#" onclick="navigateTo('home')"
+              class="nav-link active text-gray-300 hover:text-white hover:bg-white/[0.08] px-4 py-2 rounded-xl text-sm font-semibold">Trang
+              Chủ</a>
+            <a href="#" onclick="navigateTo('inventory-list')"
+              class="nav-link text-gray-400 hover:text-white hover:bg-white/[0.08] px-4 py-2 rounded-xl text-sm font-semibold">Kho
+              Phụ Tùng</a>
           </div>
-          <div id="nav-auth-links" class="flex items-center space-x-2"></div>
         </div>
+
+        <input id="mobile-menu-toggle" type="checkbox" class="hidden" />
+        <div id="mobile-nav-panel" class="hidden md:flex md:items-center md:gap-3">
+          <a href="#" onclick="navigateTo('home')"
+            class="md:hidden nav-link active text-gray-300 hover:text-white hover:bg-white/[0.08] px-4 py-2.5 rounded-xl text-sm font-semibold">Trang
+            Chủ</a>
+          <a href="#" onclick="navigateTo('inventory-list')"
+            class="md:hidden nav-link text-gray-400 hover:text-white hover:bg-white/[0.08] px-4 py-2.5 rounded-xl text-sm font-semibold">Kho
+            Phụ Tùng</a>
+          <div id="nav-auth-links" class="flex items-center gap-2 text-sm"></div>
+        </div>
+
+        <label for="mobile-menu-toggle"
+          class="md:hidden inline-flex items-center justify-center p-2.5 rounded-xl text-gray-300 hover:text-white hover:bg-white/[0.08] bg-white/[0.04] border border-white/10 cursor-pointer focus-within:ring-2 focus-within:ring-indigo-400/60">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </label>
       </div>
-    </nav>
+    </div>
+  </nav>
 
-    <main
-      id="app-container"
-      class="flex-grow max-w-7xl w-full mx-auto py-6 px-4 sm:px-6 lg:px-8"
-    >
-      <div id="home-page" class="page active">
-        <div
-          class="text-center py-20 px-6 bg-gradient-to-br from-gray-800 to-gray-900 rounded-3xl shadow-2xl border border-gray-700 relative overflow-hidden"
-        >
-          <div
-            class="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"
-          ></div>
+  <main id="app-container" class="flex-grow max-w-7xl w-full mx-auto py-4 md:py-8 px-4 sm:px-6 lg:px-8">
+    <!-- Trang chủ -->
+    <div id="home-page" class="page active relative">
+      <div
+        class="absolute -top-8 left-1/2 -translate-x-1/2 w-full max-w-3xl h-56 bg-indigo-500/15 blur-[90px] rounded-full pointer-events-none">
+      </div>
 
-          <div class="relative z-10">
-            <h1
-              class="text-5xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 mb-6"
-            >
-              Dịch Vụ Xe Điện Toàn Năng
+      <section
+        class="relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/70 shadow-2xl shadow-black/20 backdrop-blur-xl p-5 sm:p-6 md:p-8">
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-6 lg:gap-8 items-center">
+          <div>
+            <p
+              class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-indigo-300 bg-indigo-500/10 border border-indigo-400/20 rounded-full px-3 py-1 mb-4">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Dashboard cá nhân
+            </p>
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white leading-tight tracking-tight">
+              Quản lý bảo dưỡng xe điện <span
+                class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 to-sky-300">nhanh gọn</span>
             </h1>
-            <p class="mt-4 text-xl text-gray-400 max-w-2xl mx-auto mb-10">
-              Hệ thống đặt lịch bảo dưỡng, theo dõi sửa chữa và quản lý hồ sơ xe
-              điện chuyên nghiệp, nhanh chóng và minh bạch.
+            <p class="mt-3 text-sm sm:text-base md:text-lg text-slate-300 leading-7 max-w-2xl">
+              Theo dõi lịch hẹn, tiến độ sửa chữa, hồ sơ xe và hóa đơn trong một giao diện tối giản, rõ ràng và dễ thao
+              tác.
             </p>
-            <div class="flex flex-col sm:flex-row justify-center gap-4">
-              <button
-                onclick="navigateTo('booking')"
-                class="bg-indigo-600 text-white font-bold py-4 px-10 rounded-full hover:bg-indigo-700 transition transform hover:scale-105 shadow-lg shadow-indigo-500/30"
-              >
-                Đặt Lịch Ngay
+            <div class="mt-5 flex flex-row gap-2.5 sm:gap-3">
+              <button onclick="navigateTo('booking')"
+                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-indigo-600 text-white font-semibold py-3 px-4 sm:px-6 rounded-xl hover:bg-indigo-500 shadow-lg shadow-indigo-600/20 focus:outline-none focus:ring-4 focus:ring-indigo-500/25">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                Đặt lịch
               </button>
-              <button
-                onclick="navigateTo('profile')"
-                class="bg-gray-700 text-white font-bold py-4 px-10 rounded-full hover:bg-gray-600 transition transform hover:scale-105 border border-gray-600"
-              >
-                Hồ Sơ Của Tôi
+              <button onclick="navigateTo('profile')"
+                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-white/[0.06] text-white font-semibold py-3 px-4 sm:px-6 rounded-xl hover:bg-white/[0.10] border border-white/10 focus:outline-none focus:ring-4 focus:ring-slate-500/25">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                    d="M5.121 17.804A8.966 8.966 0 0112 15c2.21 0 4.234.8 5.879 2.129M15 11a3 3 0 10-6 0 3 3 0 006 0z">
+                  </path>
+                </svg>
+                Hồ sơ
               </button>
             </div>
           </div>
-        </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
-          <div
-            class="bg-gray-800 p-6 rounded-xl border border-gray-700 text-center hover:border-indigo-500 transition"
-          >
-            <div class="text-4xl mb-4">📅</div>
-            <h3 class="text-xl font-bold text-white mb-2">Đặt Lịch Dễ Dàng</h3>
-            <p class="text-gray-400">
-              Chọn chi nhánh, kỹ thuật viên và thời gian chỉ trong 3 bước.
-            </p>
-          </div>
-          <div
-            class="bg-gray-800 p-6 rounded-xl border border-gray-700 text-center hover:border-indigo-500 transition"
-          >
-            <div class="text-4xl mb-4">🔧</div>
-            <h3 class="text-xl font-bold text-white mb-2">Theo Dõi Tiến Độ</h3>
-            <p class="text-gray-400">
-              Cập nhật trạng thái sửa chữa xe của bạn theo thời gian thực.
-            </p>
-          </div>
-          <div
-            class="bg-gray-800 p-6 rounded-xl border border-gray-700 text-center hover:border-indigo-500 transition"
-          >
-            <div class="text-4xl mb-4">💳</div>
-            <h3 class="text-xl font-bold text-white mb-2">Thanh Toán Online</h3>
-            <p class="text-gray-400">
-              Hỗ trợ thanh toán qua MoMo, Ngân hàng với hóa đơn điện tử.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div id="login-page" class="page">
-        <div
-          class="max-w-md mx-auto bg-gray-800 p-8 rounded-2xl shadow-2xl border border-gray-700 mt-10"
-        >
-          <h2 class="text-3xl font-bold text-center mb-8 text-white">
-            Đăng Nhập
-          </h2>
-          <form id="login-form" class="space-y-6">
-            <div>
-              <label class="block text-sm font-medium text-gray-400 mb-1"
-                >Tài khoản / Email</label
-              >
-              <input
-                type="text"
-                id="login-email-username"
-                class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-                required
-                placeholder="Nhập username..."
-              />
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-400 mb-1"
-                >Mật khẩu</label
-              >
-              <input
-                type="password"
-                id="login-password"
-                class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-                required
-                placeholder="••••••••"
-              />
-              <div class="flex justify-end mt-2">
-                <a
-                  href="#"
-                  onclick="navigateTo('forget-password')"
-                  class="text-xs text-indigo-400 hover:text-indigo-300"
-                  >Quên mật khẩu?</a
-                >
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="navigateTo('booking')"
+              class="text-left rounded-2xl bg-white/[0.045] border border-white/10 p-4 hover:border-indigo-400/60 hover:bg-indigo-500/10">
+              <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-300 flex items-center justify-center mb-3">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
               </div>
-            </div>
-            <button
-              type="submit"
-              class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 transition shadow-lg"
-            >
-              Đăng Nhập
+              <p class="text-sm text-slate-400">Lịch hẹn</p>
+              <h3 class="text-base font-bold text-white mt-1">Đặt & xem nhanh</h3>
             </button>
-          </form>
-          <p class="text-center mt-6 text-sm text-gray-400">
-            Chưa có tài khoản?
-            <a
-              href="#"
-              onclick="navigateTo('register')"
-              class="text-indigo-400 hover:text-indigo-300 font-semibold"
-              >Đăng ký ngay</a
-            >
-          </p>
-        </div>
-      </div>
-
-      <div id="register-page" class="page">
-        <div
-          class="max-w-md mx-auto bg-gray-800 p-8 rounded-2xl shadow-2xl border border-gray-700 mt-10"
-        >
-          <h2 class="text-3xl font-bold text-center mb-8 text-white">
-            Đăng Ký
-          </h2>
-          <form id="register-form" class="space-y-5">
-            <div>
-              <label class="block text-sm font-medium text-gray-400 mb-1"
-                >Tên đăng nhập</label
-              >
-              <input
-                type="text"
-                id="register-username"
-                class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-green-500 focus:outline-none"
-                required
-              />
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-400 mb-1"
-                >Email</label
-              >
-              <input
-                type="email"
-                id="register-email"
-                class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-green-500 focus:outline-none"
-                required
-              />
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-400 mb-1"
-                >Mật khẩu</label
-              >
-              <input
-                type="password"
-                id="register-password"
-                class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-green-500 focus:outline-none"
-                required
-              />
-            </div>
-            <button
-              type="submit"
-              class="w-full bg-green-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-green-700 transition shadow-lg"
-            >
-              Tạo Tài Khoản
-            </button>
-          </form>
-          <p class="text-center mt-6 text-sm text-gray-400">
-            Đã có tài khoản?
-            <a
-              href="#"
-              onclick="navigateTo('login')"
-              class="text-indigo-400 hover:text-indigo-300 font-semibold"
-              >Đăng nhập</a
-            >
-          </p>
-        </div>
-      </div>
-
-      <div id="forget-password-page" class="page">
-        <div
-          class="max-w-md mx-auto bg-gray-800 p-8 rounded-2xl shadow-2xl border border-gray-700 mt-10"
-        >
-          <h2 class="text-2xl font-bold text-center mb-6 text-white">
-            Khôi Phục Mật Khẩu
-          </h2>
-          <form id="forget-password-form" class="space-y-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-400 mb-1"
-                >Email đăng ký</label
-              >
-              <input
-                type="email"
-                id="forget-email"
-                class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white"
-                required
-              />
-            </div>
-            <button
-              type="submit"
-              class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 transition"
-            >
-              Gửi Mã OTP
-            </button>
-          </form>
-
-          <form
-            id="reset-password-form"
-            class="mt-8 hidden space-y-4 border-t border-gray-700 pt-6"
-          >
-            <input type="hidden" id="reset-email-hidden" />
-            <div>
-              <label class="block text-sm font-medium text-gray-400 mb-1"
-                >Mã OTP</label
-              >
-              <input
-                type="text"
-                id="otp-code"
-                class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white tracking-widest text-center font-mono"
-                required
-                placeholder="XXXXXX"
-              />
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-400 mb-1"
-                >Mật khẩu mới</label
-              >
-              <input
-                type="password"
-                id="new-password"
-                class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white"
-                required
-              />
-            </div>
-            <button
-              type="submit"
-              class="w-full bg-green-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-green-700 transition"
-            >
-              Đổi Mật Khẩu
-            </button>
-          </form>
-          <div class="text-center mt-4">
-            <a
-              href="#"
-              onclick="navigateTo('login')"
-              class="text-sm text-gray-400 hover:text-white"
-              >← Quay lại</a
-            >
-          </div>
-        </div>
-      </div>
-
-      <div id="profile-page" class="page">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div class="lg:col-span-1">
-            <div
-              class="bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-700 sticky top-24"
-            >
-              <div class="flex items-center gap-4 mb-6">
-                <div
-                  class="w-16 h-16 bg-indigo-600 rounded-full flex items-center justify-center text-2xl font-bold text-white"
-                >
-                  👤
-                </div>
-                <div>
-                  <h2 class="text-xl font-bold text-white">Hồ Sơ</h2>
-                  <p class="text-sm text-gray-400">Quản lý thông tin cá nhân</p>
-                </div>
+            <button onclick="navigateTo('my-tasks-page')"
+              class="text-left rounded-2xl bg-white/[0.045] border border-white/10 p-4 hover:border-sky-400/60 hover:bg-sky-500/10">
+              <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-300 flex items-center justify-center mb-3">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
               </div>
-
-              <div id="profile-details" class="space-y-4 text-gray-300">
-                <div class="border-b border-gray-700 pb-2">
-                  <span
-                    class="text-gray-500 text-xs block uppercase tracking-wider"
-                    >Họ và tên</span
-                  ><span
-                    id="profile-fullname-display"
-                    class="font-medium text-white text-lg"
-                    >...</span
-                  >
-                </div>
-                <div class="border-b border-gray-700 pb-2">
-                  <span
-                    class="text-gray-500 text-xs block uppercase tracking-wider"
-                    >Số điện thoại</span
-                  ><span
-                    id="profile-phone-display"
-                    class="font-medium text-white"
-                    >...</span
-                  >
-                </div>
-                <div class="border-b border-gray-700 pb-2">
-                  <span
-                    class="text-gray-500 text-xs block uppercase tracking-wider"
-                    >Địa chỉ</span
-                  ><span
-                    id="profile-address-display"
-                    class="font-medium text-white"
-                    >...</span
-                  >
-                </div>
-                <div class="border-b border-gray-700 pb-2">
-                  <span
-                    class="text-gray-500 text-xs block uppercase tracking-wider"
-                    >Model xe</span
-                  ><span
-                    id="profile-vehicle-model-display"
-                    class="font-medium text-white"
-                    >...</span
-                  >
-                </div>
-                <div>
-                  <span
-                    class="text-gray-500 text-xs block uppercase tracking-wider"
-                    >Số VIN</span
-                  ><span
-                    id="profile-vin-number-display"
-                    class="font-mono bg-gray-900 px-2 py-1 rounded text-sm text-indigo-300"
-                    >...</span
-                  >
-                </div>
-              </div>
-
-              <button
-                onclick="toggleProfileForm(true)"
-                id="edit-profile-btn"
-                class="mt-6 w-full bg-gray-700 hover:bg-gray-600 text-white py-2 rounded-lg transition flex items-center justify-center gap-2"
-              >
-                <span>✏️</span> Chỉnh Sửa
-              </button>
-
-              <form id="profile-update-form" class="hidden space-y-3 mt-6">
-                <input
-                  class="w-full px-3 py-2 border border-gray-600 rounded bg-gray-900 text-white focus:border-indigo-500 focus:outline-none"
-                  type="text"
-                  id="profile-fullname"
-                  placeholder="Họ và tên"
-                />
-                <input
-                  class="w-full px-3 py-2 border border-gray-600 rounded bg-gray-900 text-white focus:border-indigo-500 focus:outline-none"
-                  type="text"
-                  id="profile-phone"
-                  placeholder="Số điện thoại"
-                />
-                <input
-                  class="w-full px-3 py-2 border border-gray-600 rounded bg-gray-900 text-white focus:border-indigo-500 focus:outline-none"
-                  type="text"
-                  id="profile-address"
-                  placeholder="Địa chỉ"
-                />
-                <input
-                  class="w-full px-3 py-2 border border-gray-600 rounded bg-gray-900 text-white focus:border-indigo-500 focus:outline-none"
-                  type="text"
-                  id="profile-vehicle-model"
-                  placeholder="Model xe"
-                />
-                <input
-                  class="w-full px-3 py-2 border border-gray-600 rounded bg-gray-900 text-white focus:border-indigo-500 focus:outline-none"
-                  type="text"
-                  id="profile-vin-number"
-                  placeholder="Số VIN"
-                />
-                <div class="flex gap-2 pt-2">
-                  <button
-                    type="submit"
-                    class="flex-1 bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700"
-                  >
-                    Lưu
-                  </button>
-                  <button
-                    type="button"
-                    onclick="toggleProfileForm(false)"
-                    class="flex-1 bg-gray-600 text-white py-2 rounded hover:bg-gray-500"
-                  >
-                    Hủy
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-
-          <div class="lg:col-span-2">
-            <div
-              class="bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-700 min-h-[500px]"
-            >
+              <p class="text-sm text-slate-400">Tiến độ</p>
+              <h3 class="text-base font-bold text-white mt-1">Theo dõi sửa chữa</h3>
+            </button>
+            <button onclick="navigateTo('profile')"
+              class="text-left rounded-2xl bg-white/[0.045] border border-white/10 p-4 hover:border-emerald-400/60 hover:bg-emerald-500/10">
               <div
-                class="flex justify-between items-center mb-6 border-b border-gray-700 pb-4"
-              >
-                <h3
-                  class="text-xl font-bold text-white flex items-center gap-2"
-                >
-                  <span>📅</span> Lịch Sử Đặt Lịch
-                </h3>
-                <button
-                  onclick="navigateTo('booking')"
-                  class="text-sm bg-indigo-600 px-4 py-2 rounded-lg hover:bg-indigo-700 text-white font-medium shadow-lg shadow-indigo-500/20"
-                >
-                  + Đặt lịch mới
+                class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center mb-3">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"
+                    d="M9 17a2 2 0 104 0m-7 0h10M5 17h14l-1.5-9h-11L5 17zm3-9V6a4 4 0 018 0v2"></path>
+                </svg>
+              </div>
+              <p class="text-sm text-slate-400">Xe của tôi</p>
+              <h3 class="text-base font-bold text-white mt-1">Hồ sơ xe</h3>
+            </button>
+            <button onclick="navigateTo('invoice-history-page')"
+              class="text-left rounded-2xl bg-white/[0.045] border border-white/10 p-4 hover:border-violet-400/60 hover:bg-violet-500/10">
+              <div class="w-10 h-10 rounded-xl bg-violet-500/15 text-violet-300 flex items-center justify-center mb-3">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"
+                    d="M9 14h6m-7 4h8M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"></path>
+                </svg>
+              </div>
+              <p class="text-sm text-slate-400">Hóa đơn</p>
+              <h3 class="text-base font-bold text-white mt-1">Thanh toán</h3>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <h2 class="text-lg md:text-xl font-bold text-white mt-8 md:mt-10 mb-4 pl-1 flex items-center gap-2">
+        <span class="w-1.5 h-6 bg-indigo-500 rounded-full inline-block"></span> Tiện Ích Dịch Vụ
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 md:gap-5">
+        <div onclick="navigateTo('booking')"
+          class="feature-card group bg-slate-800/70 hover:bg-slate-800 p-4 md:p-5 rounded-2xl border border-white/10 hover:border-indigo-400/60 text-left cursor-pointer hover:shadow-lg hover:shadow-indigo-500/10 relative overflow-hidden">
+          <div
+            class="w-11 h-11 bg-indigo-500/10 rounded-xl flex items-center justify-center mb-3 text-indigo-300 group-hover:scale-110 transition-transform">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+          </div>
+          <h3 class="text-base md:text-lg font-bold text-white mb-1.5 group-hover:text-indigo-300">Đặt Lịch Nhanh</h3>
+          <p class="text-sm text-slate-400 leading-6">Chọn chi nhánh, kỹ thuật viên và khung giờ phù hợp chỉ với vài
+            thao tác.</p>
+        </div>
+
+        <div onclick="navigateTo('my-tasks-page')"
+          class="feature-card group bg-slate-800/70 hover:bg-slate-800 p-4 md:p-5 rounded-2xl border border-white/10 hover:border-sky-400/60 text-left cursor-pointer hover:shadow-lg hover:shadow-sky-500/10 relative overflow-hidden">
+          <div
+            class="w-11 h-11 bg-sky-500/10 rounded-xl flex items-center justify-center mb-3 text-sky-300 group-hover:scale-110 transition-transform">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+          <h3 class="text-base md:text-lg font-bold text-white mb-1.5 group-hover:text-sky-300">Tiến Độ Sửa Chữa</h3>
+          <p class="text-sm text-slate-400 leading-6">Cập nhật trạng thái bảo trì, công đoạn xử lý và kết quả hoàn
+            thành.</p>
+        </div>
+
+        <div onclick="navigateTo('invoice-history-page')"
+          class="feature-card group bg-slate-800/70 hover:bg-slate-800 p-4 md:p-5 rounded-2xl border border-white/10 hover:border-violet-400/60 text-left cursor-pointer hover:shadow-lg hover:shadow-violet-500/10 relative overflow-hidden sm:col-span-2 md:col-span-1">
+          <div
+            class="w-11 h-11 bg-violet-500/10 rounded-xl flex items-center justify-center mb-3 text-violet-300 group-hover:scale-110 transition-transform">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"
+                d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+            </svg>
+          </div>
+          <h3 class="text-base md:text-lg font-bold text-white mb-1.5 group-hover:text-violet-300">Quản Lý Hóa Đơn</h3>
+          <p class="text-sm text-slate-400 leading-6">Xem chi tiết hóa đơn, lịch sử giao dịch và thanh toán trực tuyến
+            minh bạch.</p>
+        </div>
+      </div>
+    </div>
+    <!-- Trang đăng nhập -->
+    <div id="login-page" class="page">
+      <div class="max-w-md mx-auto bg-gray-800 p-8 rounded-2xl shadow-2xl border border-gray-700 mt-10">
+        <h2 class="text-3xl font-bold text-center mb-8 text-white">
+          Đăng Nhập
+        </h2>
+        <form id="login-form" class="space-y-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-400 mb-1">Tài khoản / Email</label>
+            <input type="text" id="login-email-username"
+              class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+              required placeholder="Nhập username..." />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-400 mb-1">Mật khẩu</label>
+            <input type="password" id="login-password"
+              class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+              required placeholder="••••••••" />
+            <div class="flex justify-end mt-2">
+              <a href="#" onclick="navigateTo('forget-password')"
+                class="text-xs text-indigo-400 hover:text-indigo-300">Quên mật khẩu?</a>
+            </div>
+          </div>
+          <button type="submit"
+            class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 transition shadow-lg">
+            Đăng Nhập
+          </button>
+        </form>
+        <p class="text-center mt-6 text-sm text-gray-400">
+          Chưa có tài khoản?
+          <a href="#" onclick="navigateTo('register')" class="text-indigo-400 hover:text-indigo-300 font-semibold">Đăng
+            ký ngay</a>
+        </p>
+      </div>
+    </div>
+    <!-- Trang đăng ký -->
+    <div id="register-page" class="page">
+      <div class="max-w-md mx-auto bg-gray-800 p-8 rounded-2xl shadow-2xl border border-gray-700 mt-10">
+        <h2 class="text-3xl font-bold text-center mb-8 text-white">
+          Đăng Ký
+        </h2>
+        <form id="register-form" class="space-y-5">
+          <div>
+            <label class="block text-sm font-medium text-gray-400 mb-1">Tên đăng nhập</label>
+            <input type="text" id="register-username"
+              class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-green-500 focus:outline-none"
+              required />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-400 mb-1">Email</label>
+            <input type="email" id="register-email"
+              class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-green-500 focus:outline-none"
+              required />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-400 mb-1">Mật khẩu</label>
+            <input type="password" id="register-password"
+              class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-green-500 focus:outline-none"
+              required />
+          </div>
+          <button type="submit"
+            class="w-full bg-green-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-green-700 transition shadow-lg">
+            Tạo Tài Khoản
+          </button>
+        </form>
+        <p class="text-center mt-6 text-sm text-gray-400">
+          Đã có tài khoản?
+          <a href="#" onclick="navigateTo('login')" class="text-indigo-400 hover:text-indigo-300 font-semibold">Đăng
+            nhập</a>
+        </p>
+      </div>
+    </div>
+    <!-- Trang quên mật khẩu -->
+    <div id="forget-password-page" class="page">
+      <div class="max-w-md mx-auto bg-gray-800 p-8 rounded-2xl shadow-2xl border border-gray-700 mt-10">
+        <h2 class="text-2xl font-bold text-center mb-6 text-white">
+          Khôi Phục Mật Khẩu
+        </h2>
+        <form id="forget-password-form" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-400 mb-1">Email đăng ký</label>
+            <input type="email" id="forget-email"
+              class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white" required />
+          </div>
+          <button type="submit"
+            class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 transition">
+            Gửi Mã OTP
+          </button>
+        </form>
+
+        <form id="reset-password-form" class="mt-8 hidden space-y-4 border-t border-gray-700 pt-6">
+          <input type="hidden" id="reset-email-hidden" />
+          <div>
+            <label class="block text-sm font-medium text-gray-400 mb-1">Mã OTP</label>
+            <input type="text" id="otp-code"
+              class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white tracking-widest text-center font-mono"
+              required placeholder="XXXXXX" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-400 mb-1">Mật khẩu mới</label>
+            <input type="password" id="new-password"
+              class="w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white" required />
+          </div>
+          <button type="submit"
+            class="w-full bg-green-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-green-700 transition">
+            Đổi Mật Khẩu
+          </button>
+        </form>
+        <div class="text-center mt-4">
+          <a href="#" onclick="navigateTo('login')" class="text-sm text-gray-400 hover:text-white">← Quay lại</a>
+        </div>
+      </div>
+    </div>
+    <!-- Trang thông tin cá nhân -->
+    <div id="profile-page" class="page">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-1">
+          <div class="bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-700 sticky top-24">
+            <div class="flex items-center gap-4 mb-6">
+              <div
+                class="w-16 h-16 bg-indigo-600 rounded-full flex items-center justify-center text-2xl font-bold text-white">
+                👤
+              </div>
+              <div>
+                <h2 class="text-xl font-bold text-white">Hồ Sơ</h2>
+                <p class="text-sm text-gray-400">Quản lý thông tin cá nhân</p>
+              </div>
+            </div>
+
+            <div id="profile-details" class="space-y-4 text-gray-300">
+              <div class="border-b border-gray-700 pb-2">
+                <span class="text-gray-500 text-xs block uppercase tracking-wider">Họ và tên</span><span
+                  id="profile-fullname-display" class="font-medium text-white text-lg">...</span>
+              </div>
+              <div class="border-b border-gray-700 pb-2">
+                <span class="text-gray-500 text-xs block uppercase tracking-wider">Số điện thoại</span><span
+                  id="profile-phone-display" class="font-medium text-white">...</span>
+              </div>
+              <div class="border-b border-gray-700 pb-2">
+                <span class="text-gray-500 text-xs block uppercase tracking-wider">Địa chỉ</span><span
+                  id="profile-address-display" class="font-medium text-white">...</span>
+              </div>
+              <div class="border-b border-gray-700 pb-2">
+                <span class="text-gray-500 text-xs block uppercase tracking-wider">Model xe</span><span
+                  id="profile-vehicle-model-display" class="font-medium text-white">...</span>
+              </div>
+              <div>
+                <span class="text-gray-500 text-xs block uppercase tracking-wider">Số VIN</span><span
+                  id="profile-vin-number-display"
+                  class="font-mono bg-gray-900 px-2 py-1 rounded text-sm text-indigo-300">...</span>
+              </div>
+            </div>
+
+            <button onclick="toggleProfileForm(true)" id="edit-profile-btn"
+              class="mt-6 w-full bg-gray-700 hover:bg-gray-600 text-white py-2 rounded-lg transition flex items-center justify-center gap-2">
+              <span>✏️</span> Chỉnh Sửa
+            </button>
+
+            <form id="profile-update-form" class="hidden space-y-3 mt-6">
+              <input
+                class="w-full px-3 py-2 border border-gray-600 rounded bg-gray-900 text-white focus:border-indigo-500 focus:outline-none"
+                type="text" id="profile-fullname" placeholder="Họ và tên" />
+              <input
+                class="w-full px-3 py-2 border border-gray-600 rounded bg-gray-900 text-white focus:border-indigo-500 focus:outline-none"
+                type="text" id="profile-phone" placeholder="Số điện thoại" />
+              <input
+                class="w-full px-3 py-2 border border-gray-600 rounded bg-gray-900 text-white focus:border-indigo-500 focus:outline-none"
+                type="text" id="profile-address" placeholder="Địa chỉ" />
+              <input
+                class="w-full px-3 py-2 border border-gray-600 rounded bg-gray-900 text-white focus:border-indigo-500 focus:outline-none"
+                type="text" id="profile-vehicle-model" placeholder="Model xe" />
+              <input
+                class="w-full px-3 py-2 border border-gray-600 rounded bg-gray-900 text-white focus:border-indigo-500 focus:outline-none"
+                type="text" id="profile-vin-number" placeholder="Số VIN" />
+              <div class="flex gap-2 pt-2">
+                <button type="submit" class="flex-1 bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700">
+                  Lưu
+                </button>
+                <button type="button" onclick="toggleProfileForm(false)"
+                  class="flex-1 bg-gray-600 text-white py-2 rounded hover:bg-gray-500">
+                  Hủy
                 </button>
               </div>
-              <div
-                id="profile-booking-list"
-                class="space-y-4 max-h-[600px] overflow-y-auto pr-2"
-              >
-                <p class="text-gray-400 text-center italic py-8">
-                  Đang tải lịch sử...
-                </p>
-              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2">
+          <div class="bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-700 min-h-[500px]">
+            <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-4">
+              <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                <span>📅</span> Lịch Sử Đặt Lịch
+              </h3>
+              <button onclick="navigateTo('booking')"
+                class="text-sm bg-indigo-600 px-4 py-2 rounded-lg hover:bg-indigo-700 text-white font-medium shadow-lg shadow-indigo-500/20">
+                + Đặt lịch mới
+              </button>
+            </div>
+            <div id="profile-booking-list" class="space-y-4 max-h-[600px] overflow-y-auto pr-2">
+              <p class="text-gray-400 text-center italic py-8">
+                Đang tải lịch sử...
+              </p>
             </div>
           </div>
         </div>
       </div>
+    </div>
+    <!-- Trang đặt lịch -->
+    <div id="booking-page" class="page">
+      <div class="max-w-2xl mx-auto bg-gray-800 p-8 rounded-2xl shadow-2xl border border-gray-700">
+        <h2 class="text-3xl font-bold mb-2 text-white text-center">
+          Đặt Lịch Dịch Vụ
+        </h2>
+        <p class="text-gray-400 text-center mb-8">
+          Vui lòng điền thông tin bên dưới để đặt hẹn.
+        </p>
 
-      <div id="booking-page" class="page">
-        <div
-          class="max-w-2xl mx-auto bg-gray-800 p-8 rounded-2xl shadow-2xl border border-gray-700"
-        >
-          <h2 class="text-3xl font-bold mb-2 text-white text-center">
-            Đặt Lịch Dịch Vụ
-          </h2>
-          <p class="text-gray-400 text-center mb-8">
-            Vui lòng điền thông tin bên dưới để đặt hẹn.
-          </p>
+        <form id="booking-form" class="space-y-6">
+          <div class="bg-gray-700/50 p-5 rounded-xl border border-gray-600">
+            <label for="center-id" class="block text-base font-semibold text-indigo-300 mb-2 flex items-center gap-2">
+              <span>🏢</span> 1. Chọn Trung tâm Dịch vụ
+            </label>
+            <select id="center-id"
+              class="block w-full px-4 py-3 border border-gray-500 rounded-lg bg-gray-800 text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+              required>
+              <option value="">-- Đang tải danh sách... --</option>
+            </select>
+            <p class="mt-2 text-sm text-gray-300 italic pl-1" id="center-address-hint"></p>
+          </div>
 
-          <form id="booking-form" class="space-y-6">
-            <div class="bg-gray-700/50 p-5 rounded-xl border border-gray-600">
-              <label
-                for="center-id"
-                class="block text-base font-semibold text-indigo-300 mb-2 flex items-center gap-2"
-              >
-                <span>🏢</span> 1. Chọn Trung tâm Dịch vụ
-              </label>
-              <select
-                id="center-id"
-                class="block w-full px-4 py-3 border border-gray-500 rounded-lg bg-gray-800 text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
-                required
-              >
-                <option value="">-- Đang tải danh sách... --</option>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="service-type" class="block text-sm font-medium text-gray-300 mb-1">2. Loại Dịch Vụ</label>
+              <select id="service-type"
+                class="block w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-indigo-500"
+                required>
+                <option value="Bảo dưỡng định kỳ">Bảo dưỡng định kỳ</option>
+                <option value="Sửa chữa hệ thống pin">
+                  Sửa chữa hệ thống pin
+                </option>
+                <option value="Kiểm tra tổng quát">Kiểm tra tổng quát</option>
+                <option value="Thay thế phụ tùng">Thay thế phụ tùng</option>
               </select>
-              <p
-                class="mt-2 text-sm text-gray-300 italic pl-1"
-                id="center-address-hint"
-              ></p>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label
-                  for="service-type"
-                  class="block text-sm font-medium text-gray-300 mb-1"
-                  >2. Loại Dịch Vụ</label
-                >
-                <select
-                  id="service-type"
-                  class="block w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-indigo-500"
-                  required
-                >
-                  <option value="Bảo dưỡng định kỳ">Bảo dưỡng định kỳ</option>
-                  <option value="Sửa chữa hệ thống pin">
-                    Sửa chữa hệ thống pin
-                  </option>
-                  <option value="Kiểm tra tổng quát">Kiểm tra tổng quát</option>
-                  <option value="Thay thế phụ tùng">Thay thế phụ tùng</option>
-                </select>
-              </div>
-              <div>
-                <label
-                  for="technician-id"
-                  class="block text-sm font-medium text-gray-300 mb-1"
-                  >3. Mã Kỹ Thuật Viên (Nếu có)</label
-                >
-                <input
-                  type="text"
-                  id="technician-id"
-                  placeholder="Để trống nếu không có"
-                  pattern="[0-9]*"
-                  inputmode="numeric"
-                  class="block w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label
-                  for="start-time"
-                  class="block text-sm font-medium text-gray-300 mb-1"
-                  >4. Thời gian Bắt đầu</label
-                >
-                <input
-                  type="datetime-local"
-                  id="start-time"
-                  class="block w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-indigo-500"
-                  required
-                />
-              </div>
-              <div>
-                <label
-                  for="end-time"
-                  class="block text-sm font-medium text-gray-300 mb-1"
-                  >Thời gian Kết thúc (Dự kiến)</label
-                >
-                <input
-                  type="datetime-local"
-                  id="end-time"
-                  class="block w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-indigo-500"
-                  required
-                />
-              </div>
-            </div>
-
-            <input type="hidden" id="station-id" value="1" />
-
-            <button
-              type="submit"
-              class="w-full bg-indigo-600 text-white font-bold py-4 px-6 rounded-xl hover:bg-indigo-700 transition transform hover:scale-[1.01] shadow-lg mt-6 text-lg"
-            >
-              Xác Nhận Đặt Lịch
-            </button>
-          </form>
-        </div>
-        <div id="my-bookings-container" class="max-w-2xl mx-auto mt-12">
-          <h3
-            class="text-xl font-bold text-white mb-4 pl-2 border-l-4 border-indigo-500"
-          >
-            Lịch Hẹn Gần Đây
-          </h3>
-          <div id="booking-list" class="space-y-4"></div>
-        </div>
-      </div>
-
-      <div id="invoice-history-page" class="page">
-        <h2 class="text-3xl font-bold mb-6 text-white flex items-center gap-3">
-          <span>💰</span> Tài Chính & Hóa Đơn
-        </h2>
-
-        <div class="border-b border-gray-700 mb-6">
-          <ul class="flex flex-wrap -mb-px text-sm font-medium text-center">
-            <li class="mr-2">
-              <button
-                id="tab-invoices"
-                class="inline-block p-4 text-indigo-400 border-b-2 border-indigo-400 rounded-t-lg active transition"
-                onclick="showHistory('invoices', this)"
-              >
-                Hóa Đơn
-              </button>
-            </li>
-            <li class="mr-2">
-              <button
-                id="tab-payments"
-                class="inline-block p-4 text-gray-400 hover:text-gray-300 border-b-2 border-transparent hover:border-gray-300 rounded-t-lg transition"
-                onclick="showHistory('payments', this)"
-              >
-                Lịch Sử Giao Dịch
-              </button>
-            </li>
-          </ul>
-        </div>
-
-        <div id="history-content-invoices" class="history-content">
-          <div
-            id="invoice-list-container"
-            class="space-y-4 grid grid-cols-1 gap-4"
-          >
-            <div class="text-center text-gray-500 py-8">
-              Đang tải dữ liệu...
+            <div>
+              <label for="technician-id" class="block text-sm font-medium text-gray-300 mb-1">3. Mã Kỹ Thuật Viên (Nếu
+                có)</label>
+              <input type="text" id="technician-id" placeholder="Để trống nếu không có" pattern="[0-9]*"
+                inputmode="numeric"
+                class="block w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-indigo-500" />
             </div>
           </div>
-        </div>
 
-        <div id="history-content-payments" class="history-content hidden">
-          <div
-            id="payment-history-list-container"
-            class="space-y-4 grid grid-cols-1 gap-4"
-          >
-            <div class="text-center text-gray-500 py-8">
-              Đang tải dữ liệu...
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="start-time" class="block text-sm font-medium text-gray-300 mb-1">4. Thời gian Bắt đầu</label>
+              <input type="datetime-local" id="start-time"
+                class="block w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-indigo-500"
+                required />
+            </div>
+            <div>
+              <label for="end-time" class="block text-sm font-medium text-gray-300 mb-1">Thời gian Kết thúc (Dự
+                kiến)</label>
+              <input type="datetime-local" id="end-time"
+                class="block w-full px-4 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:ring-2 focus:ring-indigo-500"
+                required />
             </div>
           </div>
-        </div>
-      </div>
 
-      <div id="my-tasks-page" class="page">
-        <h2 class="text-3xl font-bold mb-2 text-white">Theo Dõi Sửa Chữa</h2>
-        <p class="text-gray-400 mb-8">
-          Cập nhật tiến độ bảo trì từ kỹ thuật viên.
-        </p>
+          <input type="hidden" id="station-id" value="1" />
 
-        <div
-          id="my-tasks-list-container"
-          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-          <div class="col-span-full text-center text-gray-500">Đang tải...</div>
-        </div>
-      </div>
-
-      <div id="inventory-list-page" class="page">
-        <h2 class="text-3xl font-bold mb-2 text-white">
-          Kho Phụ Tùng & Vật Tư
-        </h2>
-        <p class="text-gray-400 mb-8">
-          Danh sách các linh kiện sẵn có tại hệ thống.
-        </p>
-
-        <div
-          id="inventory-list-container"
-          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
-        >
-          <div
-            class="col-span-full text-center py-12 bg-gray-800 rounded-xl text-gray-400 border border-gray-700"
-          >
-            <div class="animate-pulse">Đang tải danh sách vật tư...</div>
-          </div>
-        </div>
-      </div>
-    </main>
-
-    <div
-      id="invoice-detail-modal"
-      class="fixed inset-0 bg-gray-900 bg-opacity-90 backdrop-blur-sm overflow-y-auto h-full w-full flex items-center justify-center hidden z-50 px-4"
-    >
-      <div
-        class="bg-gray-800 p-8 rounded-2xl shadow-2xl w-full max-w-2xl border border-gray-600 relative transform transition-all"
-      >
-        <button
-          onclick="closeInvoiceDetailModal()"
-          class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl"
-        >
-          &times;
-        </button>
-
-        <div
-          class="flex justify-between items-start mb-6 border-b border-gray-700 pb-4"
-        >
-          <div>
-            <h3 class="text-2xl font-bold text-white">Chi Tiết Hóa Đơn</h3>
-            <p class="text-indigo-400 font-mono text-sm mt-1">
-              #<span id="invoice-detail-id"></span>
-            </p>
-          </div>
-          <span
-            id="invoice-detail-status"
-            class="px-3 py-1 rounded-full text-sm font-bold border"
-          ></span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-4 text-sm text-gray-300 mb-6">
-          <div class="bg-gray-700/50 p-3 rounded-lg">
-            <span class="block text-xs text-gray-500 uppercase">Ngày tạo</span>
-            <span
-              id="invoice-detail-date"
-              class="text-white font-medium"
-            ></span>
-          </div>
-          <div class="bg-gray-700/50 p-3 rounded-lg text-right">
-            <span class="block text-xs text-gray-500 uppercase">Tổng tiền</span>
-            <span
-              id="invoice-detail-total"
-              class="text-xl font-bold text-red-400"
-            ></span>
-          </div>
-        </div>
-
-        <div
-          class="bg-gray-900 rounded-lg overflow-hidden border border-gray-700"
-        >
-          <table class="min-w-full divide-y divide-gray-700">
-            <thead class="bg-gray-800">
-              <tr>
-                <th
-                  class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase"
-                >
-                  Mô tả
-                </th>
-                <th
-                  class="px-4 py-3 text-right text-xs font-medium text-gray-400 uppercase"
-                >
-                  SL
-                </th>
-                <th
-                  class="px-4 py-3 text-right text-xs font-medium text-gray-400 uppercase"
-                >
-                  Đơn giá
-                </th>
-                <th
-                  class="px-4 py-3 text-right text-xs font-medium text-gray-400 uppercase"
-                >
-                  Thành tiền
-                </th>
-              </tr>
-            </thead>
-            <tbody
-              id="invoice-items-table-body"
-              class="divide-y divide-gray-700 text-sm"
-            ></tbody>
-          </table>
-        </div>
-        <div class="flex justify-end mt-6">
-          <button
-            onclick="closeInvoiceDetailModal()"
-            class="bg-gray-600 hover:bg-gray-500 text-white px-6 py-2 rounded-lg transition font-medium"
-          >
-            Đóng
+          <button type="submit"
+            class="w-full bg-indigo-600 text-white font-bold py-4 px-6 rounded-xl hover:bg-indigo-700 transition transform hover:scale-[1.01] shadow-lg mt-6 text-lg">
+            Xác Nhận Đặt Lịch
           </button>
-        </div>
+        </form>
       </div>
-    </div>
-
-    <div
-      id="payment-modal"
-      class="fixed inset-0 bg-gray-900 bg-opacity-90 backdrop-blur-sm overflow-y-auto h-full w-full flex items-center justify-center hidden z-50 px-4"
-    >
-      <div
-        class="bg-gray-800 p-8 rounded-2xl shadow-2xl w-full max-w-lg border border-gray-600 relative"
-      >
-        <button
-          onclick="closePaymentModal()"
-          class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl"
-        >
-          &times;
-        </button>
-
-        <h3 class="text-2xl font-bold mb-2 text-white text-center">
-          Thanh Toán
+      <div id="my-bookings-container" class="max-w-2xl mx-auto mt-12">
+        <h3 class="text-xl font-bold text-white mb-4 pl-2 border-l-4 border-indigo-500">
+          Lịch Hẹn Gần Đây
         </h3>
-        <p class="text-gray-400 mb-6 text-center text-sm">
-          Hóa đơn #<span
-            id="payment-invoice-id"
-            class="font-mono text-white"
-          ></span>
-        </p>
+        <div id="booking-list" class="space-y-4"></div>
+      </div>
+    </div>
+    <!-- Trang lịch sử hóa đơn -->
+    <div id="invoice-history-page" class="page">
+      <h2 class="text-3xl font-bold mb-6 text-white flex items-center gap-3">
+        <span>💰</span> Tài Chính & Hóa Đơn
+      </h2>
 
-        <div
-          class="bg-gradient-to-r from-gray-700 to-gray-800 p-6 rounded-xl mb-8 text-center border border-gray-600"
-        >
-          <p class="text-sm text-gray-400 uppercase tracking-wider mb-1">
-            Số tiền cần thanh toán
-          </p>
-          <p class="text-4xl font-extrabold text-green-400 mt-1">
-            <span id="payment-amount"></span>
-          </p>
-        </div>
-
-        <div id="payment-method-selection" class="space-y-3 mb-6">
-          <p class="text-sm font-medium text-gray-300 mb-2">
-            Chọn phương thức:
-          </p>
-          <button
-            onclick="processPayment('bank_transfer')"
-            class="w-full flex items-center justify-between bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-xl transition group shadow-lg shadow-blue-900/20"
-          >
-            <div class="flex items-center gap-3">
-              <span class="text-2xl">🏦</span>
-              <span class="font-bold">Chuyển khoản Ngân hàng</span>
-            </div>
-            <span class="group-hover:translate-x-1 transition-transform"
-              >→</span
-            >
-          </button>
-          <button
-            onclick="processPayment('momo_qr')"
-            class="w-full flex items-center justify-between bg-pink-600 hover:bg-pink-700 text-white p-4 rounded-xl transition group shadow-lg shadow-pink-900/20"
-          >
-            <div class="flex items-center gap-3">
-              <span class="text-2xl">📱</span>
-              <span class="font-bold">Ví MoMo / QR Code</span>
-            </div>
-            <span class="group-hover:translate-x-1 transition-transform"
-              >→</span
-            >
-          </button>
-        </div>
-
-        <div
-          id="payment-details-container"
-          class="hidden bg-gray-900 p-5 rounded-xl border border-gray-600"
-        >
-          <h4
-            id="payment-detail-title"
-            class="text-lg font-bold text-indigo-400 mb-4 text-center border-b border-gray-700 pb-2"
-          >
-            Thông Tin Thanh Toán
-          </h4>
-
-          <div id="qr-code-display" class="hidden text-center">
-            <div class="bg-white p-3 inline-block rounded-lg">
-              <img
-                id="qr-image"
-                class="w-48 h-48 object-contain"
-                src=""
-                alt="QR Code"
-              />
-            </div>
-            <p class="mt-3 text-sm text-gray-400">Quét mã để thanh toán</p>
-            <div class="mt-3 bg-gray-800 p-3 rounded border border-gray-700">
-              <p class="text-xs text-gray-500">Nội dung chuyển khoản</p>
-              <p
-                class="font-mono text-yellow-400 font-bold select-all"
-                id="payment-note-qr"
-              ></p>
-            </div>
-          </div>
-
-          <div
-            id="bank-info-display"
-            class="hidden space-y-3 text-sm text-gray-300"
-          >
-            <div class="flex justify-between border-b border-gray-800 pb-2">
-              <span>Ngân hàng</span>
-              <span id="bank-name" class="text-white font-bold"></span>
-            </div>
-            <div class="flex justify-between border-b border-gray-800 pb-2">
-              <span>Chủ TK</span>
-              <span id="account-name" class="text-white font-bold"></span>
-            </div>
-            <div class="flex justify-between border-b border-gray-800 pb-2">
-              <span>Số TK</span>
-              <span
-                id="account-number"
-                class="text-yellow-400 font-mono font-bold text-lg select-all"
-              ></span>
-            </div>
-            <div class="flex justify-between border-b border-gray-800 pb-2">
-              <span>Số tiền</span>
-              <span id="amount-bank" class="text-white font-bold"></span>
-            </div>
-            <div class="bg-gray-800 p-3 rounded border border-gray-700 mt-2">
-              <span class="block text-xs text-gray-500 mb-1"
-                >Nội dung chuyển khoản (Bắt buộc)</span
-              >
-              <span
-                id="payment-note-bank"
-                class="block font-mono text-yellow-400 font-bold select-all cursor-pointer"
-              ></span>
-            </div>
-          </div>
-
-          <div class="mt-6 pt-4">
-            <p class="text-xs text-center text-gray-600 mb-2">
-              Môi trường Test (Transaction ID:
-              <span id="test-code-display"></span>)
-            </p>
-            <button
-              onclick="simulatePaymentSuccess()"
-              id="simulate-success-btn"
-              class="w-full bg-green-600 hover:bg-green-500 text-white py-3 rounded-xl transition font-bold shadow-lg shadow-green-900/30"
-            >
-              ✅ [TEST] Xác nhận Đã Thanh Toán
+      <div class="border-b border-gray-700 mb-6">
+        <ul class="flex flex-wrap -mb-px text-sm font-medium text-center">
+          <li class="mr-2">
+            <button id="tab-invoices"
+              class="inline-block p-4 text-indigo-400 border-b-2 border-indigo-400 rounded-t-lg active transition"
+              onclick="showHistory('invoices', this)">
+              Hóa Đơn
             </button>
+          </li>
+          <li class="mr-2">
+            <button id="tab-payments"
+              class="inline-block p-4 text-gray-400 hover:text-gray-300 border-b-2 border-transparent hover:border-gray-300 rounded-t-lg transition"
+              onclick="showHistory('payments', this)">
+              Lịch Sử Giao Dịch
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div id="history-content-invoices" class="history-content">
+        <div id="invoice-list-container" class="space-y-4 grid grid-cols-1 gap-4">
+          <div class="text-center text-gray-500 py-8">
+            Đang tải dữ liệu...
+          </div>
+        </div>
+      </div>
+
+      <div id="history-content-payments" class="history-content hidden">
+        <div id="payment-history-list-container" class="space-y-4 grid grid-cols-1 gap-4">
+          <div class="text-center text-gray-500 py-8">
+            Đang tải dữ liệu...
           </div>
         </div>
       </div>
     </div>
 
-    <div
-      id="loading-spinner"
-      class="fixed inset-0 bg-gray-900 bg-opacity-95 flex flex-col items-center justify-center z-[60] hidden backdrop-blur-sm transition-opacity"
-    >
-      <div
-        class="w-16 h-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4"
-      ></div>
-      <p
-        class="text-indigo-400 animate-pulse font-medium tracking-widest uppercase text-sm"
-      >
-        Đang xử lý...
+    <div id="my-tasks-page" class="page">
+      <h2 class="text-3xl font-bold mb-2 text-white">Theo Dõi Sửa Chữa</h2>
+      <p class="text-gray-400 mb-8">
+        Cập nhật tiến độ bảo trì từ kỹ thuật viên.
       </p>
+
+      <div id="my-tasks-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="col-span-full text-center text-gray-500">Đang tải...</div>
+      </div>
     </div>
+    <!-- Kho phụ tùng -->
+    <div id="inventory-list-page" class="page">
+      <h2 class="text-3xl font-bold mb-2 text-white">
+        Kho Phụ Tùng & Vật Tư
+      </h2>
+      <p class="text-gray-400 mb-8">
+        Danh sách các linh kiện sẵn có tại hệ thống.
+      </p>
 
-    <!-- Floating Chat Button -->
-    <button
-      id="chat-toggle-btn"
-      onclick="toggleChat()"
-      class="fixed bottom-6 right-6 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full p-4 shadow-2xl z-50 transition-all transform hover:scale-110"
-      style="display: none"
-    >
-      <svg
-        id="chat-icon-open"
-        class="w-6 h-6"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-        ></path>
-      </svg>
-      <svg
-        id="chat-icon-close"
-        class="w-6 h-6 hidden"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M6 18L18 6M6 6l12 12"
-        ></path>
-      </svg>
-      <span
-        id="chat-unread-badge"
-        class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold hidden"
-      ></span>
-    </button>
-
-    <!-- Inline Chat Widget -->
-    <div
-      id="chat-widget"
-      class="fixed bottom-24 right-6 w-96 h-[500px] bg-gray-800 rounded-xl shadow-2xl z-50 hidden flex flex-col border border-gray-700"
-    >
-      <!-- Chat Header -->
-      <div
-        class="bg-indigo-600 text-white px-4 py-3 rounded-t-xl flex items-center justify-between"
-      >
-        <div class="flex items-center gap-2">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-            ></path>
-          </svg>
-          <span class="font-semibold">Hỗ trợ khách hàng</span>
-          <span id="chat-status-indicator" class="text-xs text-indigo-200"></span>
+      <div id="inventory-list-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div class="col-span-full text-center py-12 bg-gray-800 rounded-xl text-gray-400 border border-gray-700">
+          <div class="animate-pulse">Đang tải danh sách vật tư...</div>
         </div>
-        <button onclick="toggleChat()" class="hover:bg-indigo-700 rounded p-1 transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M6 18L18 6M6 6l12 12"
-            ></path>
-          </svg>
+      </div>
+    </div>
+  </main>
+  <!-- Modal chi tiết hóa đơn -->
+  <div id="invoice-detail-modal"
+    class="fixed inset-0 bg-gray-900 bg-opacity-90 backdrop-blur-sm overflow-y-auto h-full w-full flex items-center justify-center hidden z-50 px-4">
+    <div
+      class="bg-gray-800 p-8 rounded-2xl shadow-2xl w-full max-w-2xl border border-gray-600 relative transform transition-all">
+      <button onclick="closeInvoiceDetailModal()"
+        class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl">
+        &times;
+      </button>
+
+      <div class="flex justify-between items-start mb-6 border-b border-gray-700 pb-4">
+        <div>
+          <h3 class="text-2xl font-bold text-white">Chi Tiết Hóa Đơn</h3>
+          <p class="text-indigo-400 font-mono text-sm mt-1">
+            #<span id="invoice-detail-id"></span>
+          </p>
+        </div>
+        <span id="invoice-detail-status" class="px-3 py-1 rounded-full text-sm font-bold border"></span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 text-sm text-gray-300 mb-6">
+        <div class="bg-gray-700/50 p-3 rounded-lg">
+          <span class="block text-xs text-gray-500 uppercase">Ngày tạo</span>
+          <span id="invoice-detail-date" class="text-white font-medium"></span>
+        </div>
+        <div class="bg-gray-700/50 p-3 rounded-lg text-right">
+          <span class="block text-xs text-gray-500 uppercase">Tổng tiền</span>
+          <span id="invoice-detail-total" class="text-xl font-bold text-red-400"></span>
+        </div>
+      </div>
+
+      <div class="bg-gray-900 rounded-lg overflow-hidden border border-gray-700">
+        <table class="min-w-full divide-y divide-gray-700">
+          <thead class="bg-gray-800">
+            <tr>
+              <th class="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">
+                Mô tả
+              </th>
+              <th class="px-4 py-3 text-right text-xs font-medium text-gray-400 uppercase">
+                SL
+              </th>
+              <th class="px-4 py-3 text-right text-xs font-medium text-gray-400 uppercase">
+                Đơn giá
+              </th>
+              <th class="px-4 py-3 text-right text-xs font-medium text-gray-400 uppercase">
+                Thành tiền
+              </th>
+            </tr>
+          </thead>
+          <tbody id="invoice-items-table-body" class="divide-y divide-gray-700 text-sm"></tbody>
+        </table>
+      </div>
+      <div class="flex justify-end mt-6">
+        <button onclick="closeInvoiceDetailModal()"
+          class="bg-gray-600 hover:bg-gray-500 text-white px-6 py-2 rounded-lg transition font-medium">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- Modal thanh toán -->
+  <div id="payment-modal"
+    class="fixed inset-0 bg-gray-900 bg-opacity-90 backdrop-blur-sm overflow-y-auto h-full w-full flex items-center justify-center hidden z-50 px-4">
+    <div class="bg-gray-800 p-8 rounded-2xl shadow-2xl w-full max-w-lg border border-gray-600 relative">
+      <button onclick="closePaymentModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl">
+        &times;
+      </button>
+
+      <h3 class="text-2xl font-bold mb-2 text-white text-center">
+        Thanh Toán
+      </h3>
+      <p class="text-gray-400 mb-6 text-center text-sm">
+        Hóa đơn #<span id="payment-invoice-id" class="font-mono text-white"></span>
+      </p>
+
+      <div class="bg-gradient-to-r from-gray-700 to-gray-800 p-6 rounded-xl mb-8 text-center border border-gray-600">
+        <p class="text-sm text-gray-400 uppercase tracking-wider mb-1">
+          Số tiền cần thanh toán
+        </p>
+        <p class="text-4xl font-extrabold text-green-400 mt-1">
+          <span id="payment-amount"></span>
+        </p>
+      </div>
+
+      <div id="payment-method-selection" class="space-y-3 mb-6">
+        <p class="text-sm font-medium text-gray-300 mb-2">
+          Chọn phương thức:
+        </p>
+        <button onclick="processPayment('bank_transfer')"
+          class="w-full flex items-center justify-between bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-xl transition group shadow-lg shadow-blue-900/20">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🏦</span>
+            <span class="font-bold">Chuyển khoản Ngân hàng</span>
+          </div>
+          <span class="group-hover:translate-x-1 transition-transform">→</span>
+        </button>
+        <button onclick="processPayment('momo_qr')"
+          class="w-full flex items-center justify-between bg-pink-600 hover:bg-pink-700 text-white p-4 rounded-xl transition group shadow-lg shadow-pink-900/20">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">📱</span>
+            <span class="font-bold">Ví MoMo / QR Code</span>
+          </div>
+          <span class="group-hover:translate-x-1 transition-transform">→</span>
         </button>
       </div>
 
-      <!-- Chat Messages -->
-      <div
-        id="chat-messages"
-        class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-900"
-      >
-        <div class="text-center text-gray-500 text-sm py-8">
-          Chào mừng! Hãy gửi tin nhắn để bắt đầu trò chuyện.
+      <div id="payment-details-container" class="hidden bg-gray-900 p-5 rounded-xl border border-gray-600">
+        <h4 id="payment-detail-title"
+          class="text-lg font-bold text-indigo-400 mb-4 text-center border-b border-gray-700 pb-2">
+          Thông Tin Thanh Toán
+        </h4>
+
+        <div id="qr-code-display" class="hidden text-center">
+          <div class="bg-white p-3 inline-block rounded-lg">
+            <img id="qr-image" class="w-48 h-48 object-contain" src="" alt="QR Code" />
+          </div>
+          <p class="mt-3 text-sm text-gray-400">Quét mã để thanh toán</p>
+          <div class="mt-3 bg-gray-800 p-3 rounded border border-gray-700">
+            <p class="text-xs text-gray-500">Nội dung chuyển khoản</p>
+            <p class="font-mono text-yellow-400 font-bold select-all" id="payment-note-qr"></p>
+          </div>
         </div>
-      </div>
 
-      <!-- Typing Indicator -->
-      <div id="typing-indicator" class="px-4 py-2 text-sm text-gray-400 italic hidden">
-        Nhân viên đang gõ...
-      </div>
+        <div id="bank-info-display" class="hidden space-y-3 text-sm text-gray-300">
+          <div class="flex justify-between border-b border-gray-800 pb-2">
+            <span>Ngân hàng</span>
+            <span id="bank-name" class="text-white font-bold"></span>
+          </div>
+          <div class="flex justify-between border-b border-gray-800 pb-2">
+            <span>Chủ TK</span>
+            <span id="account-name" class="text-white font-bold"></span>
+          </div>
+          <div class="flex justify-between border-b border-gray-800 pb-2">
+            <span>Số TK</span>
+            <span id="account-number" class="text-yellow-400 font-mono font-bold text-lg select-all"></span>
+          </div>
+          <div class="flex justify-between border-b border-gray-800 pb-2">
+            <span>Số tiền</span>
+            <span id="amount-bank" class="text-white font-bold"></span>
+          </div>
+          <div class="bg-gray-800 p-3 rounded border border-gray-700 mt-2">
+            <span class="block text-xs text-gray-500 mb-1">Nội dung chuyển khoản (Bắt buộc)</span>
+            <span id="payment-note-bank"
+              class="block font-mono text-yellow-400 font-bold select-all cursor-pointer"></span>
+          </div>
+        </div>
 
-      <!-- Chat Input -->
-      <div class="p-4 bg-gray-800 border-t border-gray-700 rounded-b-xl">
-        <div class="flex gap-2">
-          <input
-            type="text"
-            id="chat-input"
-            placeholder="Nhập tin nhắn..."
-            class="flex-1 bg-gray-700 text-white px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            onkeypress="handleChatKeyPress(event)"
-          />
-          <button
-            onclick="sendChatMessage()"
-            class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg transition"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
-              ></path>
-            </svg>
+        <div class="mt-6 pt-4">
+          <p class="text-xs text-center text-gray-600 mb-2">
+            Môi trường Test (Transaction ID:
+            <span id="test-code-display"></span>)
+          </p>
+          <button onclick="simulatePaymentSuccess()" id="simulate-success-btn"
+            class="w-full bg-green-600 hover:bg-green-500 text-white py-3 rounded-xl transition font-bold shadow-lg shadow-green-900/30">
+            ✅ [TEST] Xác nhận Đã Thanh Toán
           </button>
         </div>
       </div>
     </div>
+  </div>
 
-    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
-    <script src="scripts.js?v=8"></script>
-  </body>
+  <div id="loading-spinner"
+    class="fixed inset-0 bg-gray-900 bg-opacity-95 flex flex-col items-center justify-center z-[60] hidden backdrop-blur-sm transition-opacity">
+    <div class="w-16 h-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+    <p class="text-indigo-400 animate-pulse font-medium tracking-widest uppercase text-sm">
+      Đang xử lý...
+    </p>
+  </div>
+
+  <!-- Floating Chat Button -->
+  <button id="chat-toggle-btn" onclick="toggleChat()"
+    class="fixed bottom-5 right-5 md:bottom-8 md:right-8 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full p-4 shadow-2xl z-50 transition-all transform hover:scale-105 hover:shadow-indigo-500/50"
+    style="display: none">
+    <svg id="chat-icon-open" class="w-6 h-6 md:w-7 md:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+        d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z">
+      </path>
+    </svg>
+    <svg id="chat-icon-close" class="w-6 h-6 md:w-7 md:h-7 hidden" fill="none" stroke="currentColor"
+      viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+    </svg>
+    <span id="chat-unread-badge"
+      class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold hidden ring-2 ring-gray-900 shadow-lg"></span>
+  </button>
+
+  <!-- Inline Chat Widget -->
+  <div id="chat-widget"
+    class="fixed bottom-24 right-6 w-96 h-[500px] bg-gray-800 rounded-xl shadow-2xl z-50 hidden flex flex-col border border-gray-700">
+    <!-- Chat Header -->
+    <div class="bg-indigo-600 text-white px-4 py-3 rounded-t-xl flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z">
+          </path>
+        </svg>
+        <span class="font-semibold">Hỗ trợ khách hàng</span>
+        <span id="chat-status-indicator" class="text-xs text-indigo-200"></span>
+      </div>
+      <button onclick="toggleChat()" class="hover:bg-indigo-700 rounded p-1 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Chat Messages -->
+    <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-900">
+      <div class="text-center text-gray-500 text-sm py-8">
+        Chào mừng! Hãy gửi tin nhắn để bắt đầu trò chuyện.
+      </div>
+    </div>
+
+    <!-- Typing Indicator -->
+    <div id="typing-indicator" class="px-4 py-2 text-sm text-gray-400 italic hidden">
+      Nhân viên đang gõ...
+    </div>
+
+    <!-- Chat Input -->
+    <div class="p-4 bg-gray-800 border-t border-gray-700 rounded-b-xl">
+      <div class="flex gap-2">
+        <input type="text" id="chat-input" placeholder="Nhập tin nhắn..."
+          class="flex-1 bg-gray-700 text-white px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          onkeypress="handleChatKeyPress(event)" />
+        <button onclick="sendChatMessage()"
+          class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8">
+            </path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script src="scripts.js?v=8"></script>
+</body>
+
 </html>
