@@ -166,10 +166,10 @@ function updateNav() {
 
   if (token) {
     navAuthLinks.innerHTML = `
-      <a href="#" onclick="navigateTo('booking')" data-page="booking" class="nav-link text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Đặt Lịch</a>
-      <a href="#" onclick="navigateTo('my-tasks')" data-page="my-tasks" class="nav-link text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Tiến Độ</a>
-      <a href="#" onclick="navigateTo('invoice-history')" data-page="invoice-history" class="nav-link text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Hóa Đơn</a>
-      <a href="#" onclick="navigateTo('profile')" data-page="profile" class="nav-link text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Hồ Sơ</a>
+      <a href="#" onclick="navigateTo('booking')" data-page="booking" class="nav-link flex items-center text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Đặt Lịch</a>
+      <a href="#" onclick="navigateTo('my-tasks')" data-page="my-tasks" class="nav-link flex items-center text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Tiến Độ</a>
+      <a href="#" onclick="navigateTo('invoice-history')" data-page="invoice-history" class="nav-link flex items-center text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Hóa Đơn</a>
+      <a href="#" onclick="navigateTo('profile')" data-page="profile" class="nav-link flex items-center text-gray-300 hover:bg-indigo-600 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Hồ Sơ</a>
 
       <div class="relative ml-4">
         <button onclick="toggleNotificationDropdown()" class="relative text-gray-300 hover:text-indigo-400 focus:outline-none">
