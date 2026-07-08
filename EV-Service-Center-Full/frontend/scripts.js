@@ -150,7 +150,7 @@ function logout() {
   navigateTo("login");
 }
 window.logout = logout;
-
+// update active nav
 function updateActiveNav(pageId) {
   document.querySelectorAll(".nav-link").forEach((link) => {
     link.classList.remove("active");
