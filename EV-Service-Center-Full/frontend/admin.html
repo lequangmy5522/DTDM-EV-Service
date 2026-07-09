@@ -40,6 +40,314 @@
         box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.5); /* ring-indigo-500/50 */
         outline: none;
       }
+
+      /* =====================================================================
+         THEME LAYER — chỉ trang trí (màu/nền/bo góc/đổ bóng/chuyển động).
+         KHÔNG đổi cấu trúc DOM, id, onclick hay display của .hidden/.flex/.active
+         => toàn bộ logic & back-end giữ nguyên.
+         ===================================================================== */
+      :root {
+        --brand-1: #6366f1; /* indigo-500 */
+        --brand-2: #8b5cf6; /* violet-500 */
+        --brand-3: #22d3ee; /* cyan-400  */
+        --ink: #1e293b; /* slate-800 */
+        --card-radius: 16px;
+        --shadow-soft: 0 10px 25px -12px rgba(30, 41, 59, 0.25),
+          0 4px 10px -6px rgba(30, 41, 59, 0.12);
+      }
+
+      /* Nền trang dịu mắt */
+      body.bg-gray-100 {
+        background: radial-gradient(
+            1200px 600px at 100% -10%,
+            rgba(139, 92, 246, 0.12),
+            transparent 60%
+          ),
+          radial-gradient(
+            1000px 500px at -10% 110%,
+            rgba(34, 211, 238, 0.12),
+            transparent 55%
+          ),
+          #eef2f7;
+        color: var(--ink);
+      }
+
+      /* Trang login: nền gradient thương hiệu + card kính mờ */
+      #admin-login-page {
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #06b6d4 100%);
+      }
+      #admin-login-page > .bg-white {
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        border-radius: 20px;
+        box-shadow: 0 25px 50px -12px rgba(30, 27, 75, 0.45);
+      }
+      #admin-login-page h2 {
+        background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      /* Header: thanh gradient dính trên cùng */
+      #dashboard > header.bg-white {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(99, 102, 241, 0.15);
+        box-shadow: 0 4px 20px -8px rgba(30, 41, 59, 0.18);
+      }
+      #dashboard-title {
+        background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      /* Nút điều hướng trên header thành dạng pill */
+      #dashboard > header nav,
+      #dashboard > header .flex button:not(.bg-red-500),
+      #dashboard > header .flex a {
+        border-radius: 9999px;
+        padding: 6px 12px;
+        transition: all 0.2s ease;
+      }
+      #dashboard > header .flex button:not(.bg-red-500):hover,
+      #dashboard > header .flex a:hover {
+        background: rgba(99, 102, 241, 0.1);
+        color: #4f46e5;
+      }
+
+      /* Thẻ nội dung & panel modal: bo tròn mềm + bóng nhiều lớp */
+      main .bg-white.rounded-lg,
+      main .bg-white.shadow,
+      [id$="-modal"] > .bg-white {
+        border-radius: var(--card-radius) !important;
+        box-shadow: var(--shadow-soft) !important;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+      }
+      [id$="-modal"] > .bg-white {
+        border-radius: 20px !important;
+        box-shadow: 0 30px 60px -15px rgba(30, 41, 59, 0.4) !important;
+      }
+      /* Card bảng nhấc nhẹ khi hover */
+      main .bg-white.shadow.rounded-lg {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      main .bg-white.shadow.rounded-lg:hover {
+        box-shadow: 0 20px 40px -18px rgba(30, 41, 59, 0.35) !important;
+      }
+
+      /* Bảng: header gradient nhạt + hàng hover */
+      main table thead.bg-gray-50,
+      main table thead .bg-gray-50 {
+        background: linear-gradient(
+          180deg,
+          rgba(99, 102, 241, 0.08),
+          rgba(139, 92, 246, 0.05)
+        );
+      }
+      main table thead th {
+        color: #4338ca !important;
+        letter-spacing: 0.04em;
+      }
+      main table tbody tr {
+        transition: background 0.15s ease;
+      }
+      main table tbody tr:hover {
+        background: rgba(99, 102, 241, 0.05);
+      }
+
+      /* Nút bấm: bo tròn, chuyển động, nhấc nhẹ khi hover.
+         Chỉ đổi thẩm mỹ — giữ nguyên onclick/type. */
+      button {
+        transition: transform 0.15s ease, box-shadow 0.15s ease,
+          filter 0.15s ease;
+      }
+      button:active {
+        transform: translateY(1px) scale(0.99);
+      }
+      button.bg-indigo-600,
+      button.bg-blue-600 {
+        background-image: linear-gradient(135deg, #6366f1, #7c3aed);
+        border: none;
+        box-shadow: 0 8px 18px -8px rgba(99, 102, 241, 0.7);
+      }
+      button.bg-green-500,
+      button.bg-green-600 {
+        background-image: linear-gradient(135deg, #10b981, #059669);
+        border: none;
+        box-shadow: 0 8px 18px -8px rgba(16, 185, 129, 0.7);
+      }
+      button.bg-red-500 {
+        background-image: linear-gradient(135deg, #f43f5e, #e11d48);
+        border: none;
+        box-shadow: 0 8px 18px -8px rgba(244, 63, 94, 0.6);
+      }
+      button.bg-indigo-600:hover,
+      button.bg-blue-600:hover,
+      button.bg-green-500:hover,
+      button.bg-green-600:hover,
+      button.bg-red-500:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.05);
+      }
+
+      /* Ô nhập liệu: bo tròn nhất quán */
+      input,
+      textarea,
+      select {
+        border-radius: 10px !important;
+      }
+
+      /* Thanh cuộn mảnh, hợp tông */
+      *::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      *::-webkit-scrollbar-thumb {
+        background: rgba(99, 102, 241, 0.35);
+        border-radius: 9999px;
+      }
+      *::-webkit-scrollbar-thumb:hover {
+        background: rgba(99, 102, 241, 0.55);
+      }
+
+      /* =====================================================================
+         SIDEBAR LAYOUT — chuyển menu từ thanh ngang trên đầu thành cột dọc
+         bên trái. THUẦN CSS: không đổi DOM/id/onclick => backend & tính năng
+         giữ nguyên. Đặt sau các rule header cũ để ghi đè.
+         ===================================================================== */
+      #dashboard > header.bg-white {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 250px;
+        z-index: 40;
+        background: linear-gradient(180deg, #4f46e5 0%, #6d28d9 55%, #06b6d4 140%);
+        backdrop-filter: none;
+        border: none;
+        border-right: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 4px 0 24px -12px rgba(30, 41, 59, 0.4);
+        overflow-y: auto;
+      }
+      /* Container bên trong header: xếp dọc, cao full màn hình */
+      #dashboard > header.bg-white > div {
+        max-width: none;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        height: 100%;
+        padding: 1.25rem 0.9rem;
+        gap: 0.3rem;
+      }
+      /* Tiêu đề -> logo trên đỉnh sidebar (chữ trắng, không gradient) */
+      #dashboard-title {
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff;
+        background: none;
+        font-size: 1.1rem;
+        line-height: 1.4;
+        padding: 0.25rem 0.75rem 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        margin-bottom: 0.4rem;
+      }
+      /* Cụm nút điều hướng: xếp dọc, chiếm hết chiều cao còn lại */
+      #dashboard > header .flex.items-center {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        flex: 1 1 auto;
+        gap: 0.2rem !important;
+      }
+      /* Triệt tiêu margin của space-x/gap ngang khi đã xếp dọc */
+      #dashboard > header .flex.items-center > * {
+        margin-left: 0 !important;
+      }
+      /* Mỗi mục menu: khối dọc, canh trái, chữ trắng */
+      #dashboard > header .flex button:not(.bg-red-500),
+      #dashboard > header .flex a {
+        display: block;
+        width: 100%;
+        text-align: left;
+        color: rgba(255, 255, 255, 0.88) !important;
+        border-radius: 10px;
+        padding: 10px 14px;
+      }
+      #dashboard > header .flex button:not(.bg-red-500):hover,
+      #dashboard > header .flex a:hover {
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff !important;
+      }
+      /* Nút Đăng Xuất đẩy xuống đáy sidebar */
+      #dashboard > header .flex button.bg-red-500 {
+        margin-top: auto;
+        width: 100%;
+      }
+      /* Chừa chỗ cho sidebar: đẩy nội dung chính sang phải */
+      #dashboard > main {
+        margin-left: 250px;
+        max-width: none;
+        padding-left: 2rem;
+        padding-right: 2rem;
+      }
+
+      /* Màn hình hẹp (điện thoại/tablet nhỏ): trả menu về dạng ngang trên đầu
+         để tránh che nội dung. */
+      @media (max-width: 900px) {
+        #dashboard > header.bg-white {
+          position: static;
+          width: auto;
+          bottom: auto;
+          background: rgba(255, 255, 255, 0.85);
+          backdrop-filter: blur(10px);
+          border-right: none;
+          border-bottom: 1px solid rgba(99, 102, 241, 0.15);
+          box-shadow: 0 4px 20px -8px rgba(30, 41, 59, 0.18);
+        }
+        #dashboard > header.bg-white > div {
+          flex-direction: row;
+          flex-wrap: wrap;
+          height: auto;
+          justify-content: space-between;
+          align-items: center;
+          padding: 1rem;
+        }
+        #dashboard > header .flex.items-center {
+          flex-direction: row;
+          flex-wrap: wrap;
+          flex: 0 1 auto;
+        }
+        #dashboard-title {
+          color: #4338ca !important;
+          -webkit-text-fill-color: #4338ca;
+          border-bottom: none;
+          padding: 0;
+          margin-bottom: 0;
+        }
+        #dashboard > header .flex button:not(.bg-red-500),
+        #dashboard > header .flex a {
+          width: auto;
+          color: #4b5563 !important;
+        }
+        #dashboard > header .flex button:not(.bg-red-500):hover,
+        #dashboard > header .flex a:hover {
+          background: rgba(99, 102, 241, 0.1);
+          color: #4f46e5 !important;
+        }
+        #dashboard > header .flex button.bg-red-500 {
+          margin-top: 0;
+          width: auto;
+        }
+        #dashboard > main {
+          margin-left: 0;
+          padding-left: 1rem;
+          padding-right: 1rem;
+        }
+      }
     </style>
   </head>
   <body class="bg-gray-100">
