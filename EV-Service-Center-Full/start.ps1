@@ -54,7 +54,7 @@ MOMO_QR_CODE_URL=https://test-payment.momo.vn/payment/QR
 
 # ===================== FLASK ENV =====================
 FLASK_ENV=development
-ALLOWED_ORIGINS=http://localhost,http://localhost:80,http://localhost:3000
+ALLOWED_ORIGINS=http://13.70.33.44,http://13.70.33.44:80
 "@ | Out-File -FilePath ".env" -Encoding UTF8
     Write-Host "  ✔ .env created" -ForegroundColor Green
 } else {
@@ -89,14 +89,14 @@ Write-Host "============================================" -ForegroundColor Cyan
 Write-Host "  EV Service Center is RUNNING!" -ForegroundColor Green
 Write-Host "============================================" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "  Frontend:        http://localhost" -ForegroundColor White
-Write-Host "  Admin Panel:     http://localhost/admin.html" -ForegroundColor White
-Write-Host "  Technician:      http://localhost/technician.html" -ForegroundColor White
+Write-Host "  Frontend:        http://13.70.33.44" -ForegroundColor White
+Write-Host "  Admin Panel:     http://13.70.33.44/admin.html" -ForegroundColor White
+Write-Host "  Technician:      http://13.70.33.44/technician.html" -ForegroundColor White
 Write-Host ""
-Write-Host "  API Gateway:     http://localhost (port 80)" -ForegroundColor White
-Write-Host "  User Service:    http://localhost:5000" -ForegroundColor White
-Write-Host "  Chat Service:    http://localhost:8007" -ForegroundColor White
-Write-Host "  Staff Service:   http://localhost:8008" -ForegroundColor White
+Write-Host "  API Gateway:     http://13.70.33.44 (port 80)" -ForegroundColor White
+Write-Host "  User Service:    http://13.70.33.44:5000" -ForegroundColor White
+Write-Host "  Chat Service:    http://13.70.33.44:8007" -ForegroundColor White
+Write-Host "  Staff Service:   http://13.70.33.44:8008" -ForegroundColor White
 Write-Host ""
 Write-Host "  PostgreSQL ports:" -ForegroundColor White
 Write-Host "    - User DB:        5433" -ForegroundColor White
@@ -109,7 +109,7 @@ Write-Host "    - Notification DB:5439" -ForegroundColor White
 Write-Host "    - Chat DB:        5440" -ForegroundColor White
 Write-Host "    - Staff DB:       5441" -ForegroundColor White
 Write-Host ""
-Write-Host "  Redis:           localhost:6379" -ForegroundColor White
+Write-Host "  Redis:           13.70.33.44:6379" -ForegroundColor White
 Write-Host ""
 Write-Host "============================================" -ForegroundColor Cyan
 Write-Host "  Useful commands:" -ForegroundColor Yellow

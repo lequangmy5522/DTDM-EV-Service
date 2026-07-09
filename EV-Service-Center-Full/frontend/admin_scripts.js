@@ -3,7 +3,7 @@
 // =============================================================================
 window.ADMIN_TOKEN_KEY = "admin_jwt_token";
 window.ADMIN_ROLE = "admin";
-const API_BASE_URL = "http://localhost"; // Gateway (nginx port 80)
+const API_BASE_URL = "http://13.70.33.44"; // Gateway (nginx port 80)
 
 // --- UI Utilities ---
 window.showToast = function (message, isError = false) {

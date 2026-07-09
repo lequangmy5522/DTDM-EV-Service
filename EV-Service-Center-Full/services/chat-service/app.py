@@ -11,7 +11,7 @@ def create_app():
     app = Flask(__name__)
 
     # CORS configuration
-    allowed_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:8080").split(",")
+    allowed_origins = os.getenv("ALLOWED_ORIGINS", "http://13.70.33.44,http://13.70.33.44:80").split(",")
     CORS(app, resources={
         r"/*": {
             "origins": allowed_origins,
@@ -24,7 +24,7 @@ def create_app():
     # Configuration
     app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
         "DATABASE_URL",
-        "postgresql://ev_user:ev_pass@localhost:5432/ev_chat_db"
+        "postgresql://ev_user:ev_pass@db-chat:5432/ev_chat_db"
     )
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config["SECRET_KEY"] = os.getenv("JWT_SECRET_KEY", "supersecretkey")
