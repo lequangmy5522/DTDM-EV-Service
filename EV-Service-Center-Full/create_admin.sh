@@ -17,7 +17,7 @@ echo "Password: $ADMIN_PASSWORD"
 echo ""
 
 # Register admin
-RESPONSE=$(curl -s -X POST http://localhost/api/register \
+RESPONSE=$(curl -s -X POST http://13.70.33.44/api/register \
   -H "Content-Type: application/json" \
   -d "{
     \"username\": \"$ADMIN_USERNAME\",
@@ -36,7 +36,7 @@ echo "========================================="
 echo ""
 
 # Login as admin
-LOGIN_RESPONSE=$(curl -s -X POST http://localhost/api/login \
+LOGIN_RESPONSE=$(curl -s -X POST http://13.70.33.44/api/login \
   -H "Content-Type: application/json" \
   -d "{
     \"email\": \"$ADMIN_EMAIL\",

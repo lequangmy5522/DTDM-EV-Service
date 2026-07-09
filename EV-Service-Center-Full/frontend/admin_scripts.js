@@ -3,7 +3,7 @@
 // =============================================================================
 window.ADMIN_TOKEN_KEY = "admin_jwt_token";
 window.ADMIN_ROLE = "admin";
-const API_BASE_URL = "http://13.70.33.44"; // Gateway Port
+const API_BASE_URL = "http://13.70.33.44"; // Gateway (nginx port 80)
 
 // --- UI Utilities ---
 window.showToast = function (message, isError = false) {
@@ -1420,7 +1420,7 @@ document
 
     try {
       const res = await fetch(
-        "http://13.70.33.44/internal/notifications/create",
+    `${API_BASE_URL}/internal/notifications/create`,
         {
           method: "POST",
           headers: {
